@@ -1,0 +1,745 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <!-- CRÍTICO: Este script DEVE ser o PRIMEIRO, antes de qualquer outro código -->
+    <script>
+    (function() {
+        'use strict';
+        
+        // Função centralizada para obter TODOS os parâmetros preservados do localStorage
+        const getPreservedParams = () => {
+            return localStorage.getItem('__preserved_url_params') || '';
+        };
+        
+        // Função centralizada para salvar TODOS os parâmetros no localStorage
+        const savePreservedParams = (paramsStr) => {
+            if (paramsStr && paramsStr.length > 0) {
+                localStorage.setItem('__preserved_url_params', paramsStr);
+                sessionStorage.setItem('__preserved_url_params', paramsStr);
+                window.__preservedParams = paramsStr;
+                console.log('💾 Parâmetros salvos no localStorage:', paramsStr);
+            }
+        };
+        
+        // Função para adicionar TODOS os parâmetros preservados a uma URL
+        const addAllPreservedParams = (url) => {
+            const paramsStr = getPreservedParams();
+            if (!paramsStr || !url) return url;
+            
+            try {
+                let urlObj;
+                if (typeof url === 'string') {
+                    if (url.startsWith('/')) {
+                        urlObj = new URL(url, window.location.origin);
+                    } else if (url.startsWith('http://') || url.startsWith('https://')) {
+                        urlObj = new URL(url);
+                    } else {
+                        urlObj = new URL(url, window.location.href);
+                    }
+                } else {
+                    urlObj = url;
+                }
+                
+                const preservedParams = new URLSearchParams(paramsStr);
+                let hasChanges = false;
+                
+                // Adiciona TODOS os parâmetros preservados
+                for (const [key, value] of preservedParams.entries()) {
+                    const currentValue = urlObj.searchParams.get(key);
+                    if (currentValue !== value) {
+                        urlObj.searchParams.set(key, value);
+                        hasChanges = true;
+                        console.log('➕ Adicionando parâmetro:', key, '=', value);
+                    }
+                }
+                
+                if (!hasChanges) return url;
+                
+                if (typeof url === 'string') {
+                    if (url.startsWith('/')) {
+                        return urlObj.pathname + urlObj.search + urlObj.hash;
+                    }
+                    if (url.startsWith('http://') || url.startsWith('https://')) {
+                        return urlObj.toString();
+                    }
+                    return urlObj.pathname + urlObj.search + urlObj.hash;
+                }
+                
+                return urlObj;
+            } catch (e) {
+                console.error('Erro ao adicionar parâmetros:', e);
+                return url;
+            }
+        };
+        
+        // Captura os parâmetros IMEDIATAMENTE da URL inicial
+        const initialSearch = window.location.search;
+        if (initialSearch && initialSearch.length > 1) {
+            const paramsStr = initialSearch.substring(1);
+            savePreservedParams(paramsStr);
+            console.log('🚨 CAPTURADO IMEDIATAMENTE:', paramsStr);
+        } else {
+            // Se não tem parâmetros na URL, tenta recuperar do localStorage
+            const saved = getPreservedParams();
+            if (saved) {
+                console.log('📂 Parâmetros recuperados do localStorage:', saved);
+            }
+        }
+        
+        // Função para restaurar TODOS os parâmetros na URL atual
+        const restoreAllParams = () => {
+            const paramsStr = getPreservedParams();
+            if (!paramsStr) return;
+            
+            try {
+                const currentUrl = new URL(window.location.href);
+                const preservedParams = new URLSearchParams(paramsStr);
+                let needsUpdate = false;
+                
+                // Verifica e adiciona TODOS os parâmetros preservados
+                for (const [key, value] of preservedParams.entries()) {
+                    const currentValue = currentUrl.searchParams.get(key);
+                    if (currentValue !== value) {
+                        currentUrl.searchParams.set(key, value);
+                        needsUpdate = true;
+                        console.log('🔄 Restaurando:', key, '=', value);
+                    }
+                }
+                
+                if (needsUpdate) {
+                    currentUrl.search = '?' + currentUrl.searchParams.toString();
+                    window.history.replaceState({}, '', currentUrl.toString());
+                    console.log('✅ URL atualizada com TODOS os parâmetros:', currentUrl.search);
+                }
+            } catch (e) {
+                console.error('Erro ao restaurar:', e);
+            }
+        };
+        
+        // Restaura imediatamente
+        restoreAllParams();
+        
+        // Monitora mudanças na URL e restaura TODOS os parâmetros
+        let lastUrl = window.location.href;
+        const monitorUrl = () => {
+            const currentUrl = window.location.href;
+            if (currentUrl !== lastUrl) {
+                lastUrl = currentUrl;
+                restoreAllParams();
+            }
+        };
+        
+        // Monitora a URL a cada 50ms
+        setInterval(monitorUrl, 50);
+        
+        // Monitora quando a página ganha foco
+        window.addEventListener('focus', restoreAllParams);
+        window.addEventListener('popstate', restoreAllParams);
+    })();
+    </script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Vestidos | Liquida 70</title>
+    <meta name="description" content="A maior loja de vestidos do brasil">
+    <meta name="author" content="Demo Store" />
+    <meta name="keywords" content="Demo, loja, roupas, vestidos, acessórios, demonstração">
+
+    <meta property="og:type" content="website" />
+    
+    <script>
+    // Preserva parâmetros da URL de forma AGRESSIVA antes do React Router processar
+    // Intercepta o React Router que está limpando os parâmetros
+    (function() {
+        'use strict';
+        
+        // Função centralizada para obter TODOS os parâmetros preservados do localStorage
+        const getPreservedParams = () => {
+            return localStorage.getItem('__preserved_url_params') || '';
+        };
+        
+        // Função centralizada para salvar TODOS os parâmetros no localStorage
+        const savePreservedParams = (paramsStr) => {
+            if (paramsStr && paramsStr.length > 0) {
+                localStorage.setItem('__preserved_url_params', paramsStr);
+                sessionStorage.setItem('__preserved_url_params', paramsStr);
+                window.__preservedParams = paramsStr;
+            }
+        };
+        
+        // Função para adicionar TODOS os parâmetros preservados a uma URL
+        const addAllPreservedParams = (url) => {
+            const paramsStr = getPreservedParams();
+            if (!paramsStr || !url) return url;
+            
+            try {
+                let urlObj;
+                if (typeof url === 'string') {
+                    if (url.startsWith('/')) {
+                        urlObj = new URL(url, window.location.origin);
+                    } else if (url.startsWith('http://') || url.startsWith('https://')) {
+                        urlObj = new URL(url);
+                    } else {
+                        urlObj = new URL(url, window.location.href);
+                    }
+                } else {
+                    urlObj = url;
+                }
+                
+                const preservedParams = new URLSearchParams(paramsStr);
+                let hasChanges = false;
+                
+                // Adiciona TODOS os parâmetros preservados
+                for (const [key, value] of preservedParams.entries()) {
+                    const currentValue = urlObj.searchParams.get(key);
+                    if (currentValue !== value) {
+                        urlObj.searchParams.set(key, value);
+                        hasChanges = true;
+                    }
+                }
+                
+                if (!hasChanges) return url;
+                
+                if (typeof url === 'string') {
+                    if (url.startsWith('/')) {
+                        return urlObj.pathname + urlObj.search + urlObj.hash;
+                    }
+                    if (url.startsWith('http://') || url.startsWith('https://')) {
+                        return urlObj.toString();
+                    }
+                    return urlObj.pathname + urlObj.search + urlObj.hash;
+                }
+                
+                return urlObj;
+            } catch (e) {
+                console.error('Erro ao adicionar parâmetros:', e);
+                return url;
+            }
+        };
+        
+        // Captura os parâmetros iniciais e salva no localStorage
+        const initialSearch = window.location.search;
+        const initialParams = new URLSearchParams(initialSearch);
+        let preservedParamsStr = initialParams.toString();
+        
+        // Se tem parâmetros na URL, salva no localStorage
+        if (preservedParamsStr) {
+            savePreservedParams(preservedParamsStr);
+            console.log('📌 Parâmetros iniciais capturados (TODOS):', preservedParamsStr);
+        } else {
+            // Se não tem na URL, tenta recuperar do localStorage
+            const saved = getPreservedParams();
+            if (saved) {
+                preservedParamsStr = saved;
+                console.log('📂 Parâmetros recuperados do localStorage:', preservedParamsStr);
+            }
+        }
+        
+        // INTERCEPTA Object.assign que o React Router usa para criar objetos de localização
+        // O React Router cria objetos com search: "" para limpar os parâmetros
+        const originalObjectAssign = Object.assign;
+        Object.assign = function(target, ...sources) {
+            const paramsStr = getPreservedParams();
+            
+            // Verifica se está criando/modificando um objeto de localização do React Router
+            sources.forEach(source => {
+                if (source && typeof source === 'object') {
+                    // Se está definindo search como string vazia e temos parâmetros preservados
+                    if (source.search === '' && paramsStr) {
+                        // Preserva os parâmetros substituindo o search vazio
+                        source.search = '?' + paramsStr;
+                        console.log('🛡️ Object.assign: Preservando parâmetros:', paramsStr);
+                    }
+                    // Se está definindo search mas não está vazio, verifica se precisa adicionar parâmetros preservados
+                    else if (source.search && typeof source.search === 'string' && source.search !== '' && paramsStr) {
+                        const existingParams = new URLSearchParams(source.search.replace('?', ''));
+                        const preserved = new URLSearchParams(paramsStr);
+                        
+                        // Adiciona TODOS os parâmetros preservados que não estão no search existente
+                        for (const [key, value] of preserved.entries()) {
+                            if (!existingParams.has(key)) {
+                                existingParams.set(key, value);
+                            }
+                        }
+                        source.search = '?' + existingParams.toString();
+                    }
+                    
+                    // Também verifica o target após a atribuição
+                    if (target && typeof target === 'object') {
+                        if (target.search === '' && paramsStr) {
+                            target.search = '?' + paramsStr;
+                        }
+                    }
+                }
+            });
+            
+            const result = originalObjectAssign.apply(this, [target, ...sources]);
+            
+            // Verifica o resultado após Object.assign
+            if (result && typeof result === 'object' && result.search === '' && paramsStr) {
+                result.search = '?' + paramsStr;
+            }
+            
+            return result;
+        };
+        
+        // Também intercepta quando o React Router cria objetos diretamente com {search: ""}
+        // Usa Proxy para interceptar propriedades sendo definidas
+        const originalObjectCreate = Object.create;
+        Object.create = function(proto, propertiesObject) {
+            const paramsStr = getPreservedParams();
+            if (propertiesObject && propertiesObject.search && propertiesObject.search.value === '' && paramsStr) {
+                propertiesObject.search.value = '?' + paramsStr;
+                console.log('🛡️ Object.create: Preservando parâmetros:', paramsStr);
+            }
+            return originalObjectCreate.apply(this, arguments);
+        };
+        
+        // Intercepta a propriedade location.search usando Proxy (não pode redefinir location diretamente)
+        // Vamos usar uma abordagem diferente - interceptar quando o React Router cria o estado inicial
+        
+        // Função para restaurar TODOS os parâmetros na URL atual
+        const restoreParams = () => {
+            const paramsStr = getPreservedParams();
+            if (!paramsStr) return false;
+            
+            try {
+                const currentUrl = new URL(window.location.href);
+                const preservedParams = new URLSearchParams(paramsStr);
+                let needsUpdate = false;
+                
+                // Verifica e adiciona TODOS os parâmetros preservados
+                for (const [key, value] of preservedParams.entries()) {
+                    const currentValue = currentUrl.searchParams.get(key);
+                    if (currentValue !== value) {
+                        currentUrl.searchParams.set(key, value);
+                        needsUpdate = true;
+                        console.log('🔄 Restaurando:', key, '=', value);
+                    }
+                }
+                
+                if (needsUpdate) {
+                    currentUrl.search = '?' + currentUrl.searchParams.toString();
+                    history.replaceState({}, '', currentUrl.toString());
+                    console.log('✅ Parâmetros restaurados:', currentUrl.search);
+                    return true;
+                }
+                
+                return false;
+            } catch (e) {
+                console.error('Erro ao restaurar:', e);
+                return false;
+            }
+        };
+        
+        // FORÇA parâmetros imediatamente, ANTES de qualquer outra coisa
+        const forceNow = () => {
+            restoreParams();
+        };
+        
+        // Força imediatamente (antes de qualquer script carregar)
+        forceNow();
+        
+        // Força várias vezes com delays curtos para pegar antes do React Router
+        setTimeout(forceNow, 0);
+        setTimeout(forceNow, 10);
+        setTimeout(forceNow, 20);
+        setTimeout(forceNow, 50);
+        setTimeout(forceNow, 100);
+        setTimeout(forceNow, 200);
+        
+        // Intercepta pushState e replaceState ANTES de qualquer outro código
+        const originalPushState = history.pushState.bind(history);
+        const originalReplaceState = history.replaceState.bind(history);
+        
+        // Sobrescreve pushState para sempre preservar TODOS os parâmetros
+        history.pushState = function(state, title, url) {
+            if (url) {
+                url = addAllPreservedParams(url);
+                if (url !== arguments[2]) {
+                    console.log('🔗 pushState: Adicionando TODOS os parâmetros preservados');
+                }
+            }
+            
+            originalPushState(state, title, url);
+            
+            // Restaura após um pequeno delay para garantir TODOS os parâmetros
+            setTimeout(restoreParams, 10);
+            setTimeout(restoreParams, 50);
+        };
+        
+        // Sobrescreve replaceState para sempre preservar TODOS os parâmetros
+        history.replaceState = function(state, title, url) {
+            if (url) {
+                url = addAllPreservedParams(url);
+                if (url !== arguments[2]) {
+                    console.log('🔗 replaceState: Adicionando TODOS os parâmetros preservados');
+                }
+            }
+            
+            originalReplaceState(state, title, url);
+            
+            // Restaura após um pequeno delay para garantir TODOS os parâmetros
+            setTimeout(restoreParams, 10);
+            setTimeout(restoreParams, 50);
+        };
+        
+        // Restaura imediatamente
+        restoreParams();
+        
+        // Força restauração múltiplas vezes no início
+        setTimeout(restoreParams, 10);
+        setTimeout(restoreParams, 50);
+        setTimeout(restoreParams, 100);
+        setTimeout(restoreParams, 200);
+        setTimeout(restoreParams, 500);
+        setTimeout(restoreParams, 1000);
+        
+        // Observa eventos popstate (voltar/avançar)
+        window.addEventListener('popstate', () => {
+            setTimeout(restoreParams, 10);
+        });
+        
+        // Observa mudanças na URL de forma muito frequente
+        let lastUrl = window.location.href;
+        let lastSearch = window.location.search;
+        const checkAndRestore = () => {
+            const currentUrl = window.location.href;
+            const currentSearch = window.location.search;
+            
+            // Se a URL ou search mudou, verifica se precisa restaurar
+            if (currentUrl !== lastUrl || currentSearch !== lastSearch) {
+                lastUrl = currentUrl;
+                lastSearch = currentSearch;
+                restoreParams();
+            }
+        };
+        
+        // Verifica muito frequentemente (a cada 50ms para ser mais agressivo)
+        setInterval(checkAndRestore, 50);
+        
+        // Também força restauração continuamente se necessário
+        const forceRestoreLoop = () => {
+            const paramsStr = getPreservedParams();
+            if (!paramsStr) return;
+            
+            try {
+                const currentSearch = window.location.search;
+                const preservedParams = new URLSearchParams(paramsStr);
+                const currentParams = new URLSearchParams(currentSearch);
+                let needsForce = false;
+                
+                // Verifica se TODOS os parâmetros preservados estão na URL com os valores corretos
+                for (const [key, value] of preservedParams.entries()) {
+                    const currentValue = currentParams.get(key);
+                    if (currentValue !== value) {
+                        needsForce = true;
+                        break;
+                    }
+                }
+                
+                // Se não tem todos os parâmetros ou valores estão diferentes, força restauração
+                if (needsForce) {
+                    restoreParams();
+                }
+            } catch (e) {
+                console.error('Erro no forceRestoreLoop:', e);
+            }
+        };
+        
+        // Força restauração muito frequentemente (a cada 100ms)
+        setInterval(forceRestoreLoop, 100);
+        
+        // Também usa MutationObserver para detectar mudanças no DOM que podem indicar mudança de rota
+        if (document.body) {
+            const observer = new MutationObserver(() => {
+                setTimeout(restoreParams, 10);
+            });
+            observer.observe(document.body, { childList: true, subtree: true });
+        }
+        
+        // Quando o DOM carregar completamente
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', () => {
+                setTimeout(restoreParams, 10);
+            });
+        }
+        
+        // Quando a página carregar completamente
+        window.addEventListener('load', () => {
+            setTimeout(restoreParams, 10);
+            setTimeout(restoreParams, 100);
+        });
+        
+        // ========== INTERCEPTA TODAS AS NAVEGAÇÕES PARA PRESERVAR PARÂMETROS ==========
+        
+        // Intercepta window.location.assign (com proteção contra erro)
+        try {
+            const originalLocationAssign = window.location.assign;
+            if (originalLocationAssign && typeof originalLocationAssign === 'function') {
+                window.location.assign = function(url) {
+                    try {
+                        const newUrl = addAllPreservedParams(url);
+                        return originalLocationAssign.call(window.location, newUrl);
+                    } catch (e) {
+                        return originalLocationAssign.call(window.location, url);
+                    }
+                };
+            }
+        } catch (e) {
+            // Ignora se não puder interceptar
+        }
+        
+        // Intercepta window.location.replace (com proteção contra erro)
+        try {
+            const originalLocationReplace = window.location.replace;
+            if (originalLocationReplace && typeof originalLocationReplace === 'function') {
+                window.location.replace = function(url) {
+                    try {
+                        const newUrl = addAllPreservedParams(url);
+                        return originalLocationReplace.call(window.location, newUrl);
+                    } catch (e) {
+                        return originalLocationReplace.call(window.location, url);
+                    }
+                };
+            }
+        } catch (e) {
+            // Ignora se não puder interceptar
+        }
+        
+        // Intercepta cliques em links ANTES do React Router processar (capture phase)
+        document.addEventListener('click', function(e) {
+            // Encontra o link clicado (pode estar em um elemento filho)
+            let target = e.target;
+            let linkElement = null;
+            
+            while (target && target !== document) {
+                if (target.tagName === 'A' && target.href) {
+                    linkElement = target;
+                    break;
+                }
+                target = target.parentElement;
+            }
+            
+            if (linkElement && linkElement.href) {
+                try {
+                    const newHref = addAllPreservedParams(linkElement.href);
+                    if (newHref !== linkElement.href) {
+                        linkElement.href = newHref;
+                        console.log('🔗 Link: Parâmetros adicionados');
+                    }
+                } catch (e) {
+                    console.error('Erro ao adicionar parâmetros ao link:', e);
+                }
+            }
+        }, true); // true = captura na fase de captura (antes do React Router)
+        
+        console.log('✅ Preservador AGRESSIVO de parâmetros da URL instalado!');
+        console.log('🔗 Parâmetros serão preservados em TODAS as navegações até o checkout!');
+    })();
+    </script>
+    <script
+	src="https://cdn.jsdelivr.net/gh/xTracky/static@latest/utm-handler.js"
+	data-token="2ccab1c6-3bd2-47d5-80c6-d61ad481e471"
+></script>
+
+    <meta name="twitter:card" content="summary_large_image" />
+    
+    
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Preconnect to external image hosts for faster loading -->
+    <link rel="preconnect" href="https://images.unsplash.com" crossorigin />
+    <link rel="dns-prefetch" href="https://images.unsplash.com" />
+    <meta property="og:title" content="Vestidos | Liquida 70">
+  <meta name="twitter:title" content="Vestidos | Liquida 70">
+  <meta property="og:description" content="A maior loja de vestidos do brasil">
+  <meta name="twitter:description" content="A maior loja de vestidos do brasil">
+  <script>
+    // Intercepta TODAS as chamadas fetch para Supabase Edge Functions e redireciona para PHP
+    // DEVE ser executado ANTES de qualquer outro script
+    (function() {
+        'use strict';
+        console.log('🚀 Inicializando interceptor de fetch para Supabase...');
+        
+        const functionMap = {
+            'process-payment': '/gerarpix.php',
+            'payevo-check-status': '/verifyPayment.php'
+        };
+        
+        const supabaseDomain = 'dafuxnjqvktoachfxugq.supabase.co';
+        const supabaseDomainAlt = 'dafuxnjqvktoachfxugg.supabase.co';
+        
+        const originalFetch = window.fetch;
+        
+        window.fetch = async function(url, options = {}) {
+            let urlString = typeof url === 'string' ? url : (url.url || url.toString());
+            
+            if (urlString && (urlString.includes(supabaseDomain) || urlString.includes(supabaseDomainAlt))) {
+                const functionMatch = urlString.match(/\/functions\/v1\/([^\/\?]+)/);
+                
+                if (functionMatch) {
+                    const functionName = functionMatch[1];
+                    const phpEndpoint = functionMap[functionName];
+                    
+                    if (phpEndpoint) {
+                        console.log(`🔄 Interceptando ${functionName} → ${phpEndpoint}`);
+                        
+                        try {
+                            let requestBody = {};
+                            
+                            if (options.body) {
+                                if (typeof options.body === 'string') {
+                                    try { requestBody = JSON.parse(options.body); } catch(e) { requestBody = { raw: options.body }; }
+                                } else if (options.body instanceof FormData) {
+                                    for (let pair of options.body.entries()) {
+                                        requestBody[pair[0]] = pair[1];
+                                    }
+                                } else {
+                                    requestBody = options.body;
+                                }
+                            }
+                            
+                            if (functionName === 'payevo-check-status' && !requestBody.order_id && requestBody.transactionId) {
+                                requestBody.order_id = requestBody.transactionId;
+                            }
+                            
+                            // Captura parâmetros UTM da URL atual e adiciona ao body
+                            if (functionName === 'process-payment') {
+                                try {
+                                    // Função para obter parâmetros preservados
+                                    const getPreservedParams = () => {
+                                        return sessionStorage.getItem('__preserved_url_params') || 
+                                               localStorage.getItem('__preserved_url_params') ||
+                                               sessionStorage.getItem('preserved_url_params') || 
+                                               localStorage.getItem('preserved_url_params') ||
+                                               window.__preservedParams ||
+                                               '';
+                                    };
+                                    
+                                    // Lista de parâmetros UTM/click que devem ser capturados
+                                    const utmKeys = [
+                                        'utm_source', 'utm_medium', 'utm_campaign',
+                                        'utm_term', 'utm_content', 'click_id',
+                                        'fbclid', 'gclid', 'msclkid', 'ttclid'
+                                    ];
+                                    
+                                    // Tenta pegar da URL atual primeiro
+                                    const currentUrl = new URL(window.location.href);
+                                    const urlParams = currentUrl.searchParams;
+                                    
+                                    // Também tenta pegar dos storages (onde preservamos os parâmetros)
+                                    const preservedParamsStr = getPreservedParams();
+                                    let preservedParams = null;
+                                    if (preservedParamsStr) {
+                                        try {
+                                            preservedParams = new URLSearchParams(preservedParamsStr);
+                                        } catch (e) {
+                                            console.error('Erro ao parsear parâmetros preservados:', e);
+                                        }
+                                    }
+                                    
+                                    // Coleta parâmetros UTM
+                                    const utmParams = {};
+                                    let hasUtmParams = false;
+                                    
+                                    // Primeiro tenta da URL atual
+                                    for (const key of utmKeys) {
+                                        const value = urlParams.get(key);
+                                        if (value) {
+                                            utmParams[key] = value;
+                                            hasUtmParams = true;
+                                        }
+                                    }
+                                    
+                                    // Se não encontrou na URL, tenta dos parâmetros preservados
+                                    if (preservedParams) {
+                                        for (const key of utmKeys) {
+                                            // Só adiciona se ainda não tiver (URL tem prioridade)
+                                            if (!utmParams[key]) {
+                                                const value = preservedParams.get(key);
+                                                if (value) {
+                                                    utmParams[key] = value;
+                                                    hasUtmParams = true;
+                                                }
+                                            }
+                                        }
+                                    }
+                                    
+                                    // Log detalhado para debug
+                                    console.log('🔍 Debug UTM - URL atual:', window.location.href);
+                                    console.log('🔍 Debug UTM - Parâmetros preservados:', preservedParamsStr);
+                                    console.log('🔍 Debug UTM - Parâmetros coletados:', utmParams);
+                                    
+                                    // Se encontrou parâmetros UTM, adiciona ao body
+                                    if (hasUtmParams) {
+                                        requestBody.utmParams = utmParams;
+                                        console.log('🔗 Parâmetros UTM capturados e enviados:', utmParams);
+                                    } else {
+                                        console.warn('⚠️ Nenhum parâmetro UTM encontrado na URL ou storage');
+                                    }
+                                } catch (e) {
+                                    console.error('Erro ao capturar parâmetros UTM:', e);
+                                }
+                            }
+                            
+                            const response = await originalFetch(phpEndpoint, {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
+                                body: JSON.stringify(requestBody)
+                            });
+                            
+                            const data = await response.json();
+                            console.log(`✅ Resposta de ${phpEndpoint}:`, data);
+                            
+                            if (functionName === 'payevo-check-status') {
+                                const adaptedData = {
+                                    mapped_status: data.mapped_status || data.status || 'waiting_payment',
+                                    status: data.status || 'waiting_payment',
+                                    ...data
+                                };
+                                return new Response(JSON.stringify(adaptedData), {
+                                    status: response.status,
+                                    statusText: response.statusText,
+                                    headers: response.headers
+                                });
+                            }
+                            
+                            return new Response(JSON.stringify(data), {
+                                status: response.status,
+                                statusText: response.statusText,
+                                headers: response.headers
+                            });
+                            
+                        } catch (error) {
+                            console.error(`❌ Erro ao chamar ${phpEndpoint}:`, error);
+                            return new Response(JSON.stringify({
+                                error: { message: error.message || 'Erro de conexão', details: error }
+                            }), {
+                                status: 500,
+                                statusText: 'Internal Server Error',
+                                headers: { 'Content-Type': 'application/json' }
+                            });
+                        }
+                    }
+                }
+            }
+            
+            return originalFetch.apply(this, arguments);
+        };
+        
+        console.log('✅ Interceptor instalado! Chamadas Supabase serão redirecionadas para PHP.');
+    })();
+  </script>
+  <script src="/price-adjuster.js"></script>
+  <script type="module" crossorigin src="/assets/index-TL339UUI.js"></script>
+  <link rel="stylesheet" href="/assets/index-CkrN63To.css">
+<script defer src="~flock.js" data-proxy-url="https://www.farm-rio.site/~api/analytics"></script><meta name="twitter:image" content="https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/bd36557b-652a-4f1d-acf5-186a43f025f8/id-preview-53e5a569--2bc0aef6-70b6-4cee-816b-1cdf9c315eff.lovable.app-1768729949196.png" /></head>
+
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
